@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111312">
+  <title>Iron House — Gym Manager</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111312;
+      --panel: #191c1a;
+      --panel-2: #202421;
+      --line: #2b302d;
+      --text: #f0f2ef;
+      --muted: #8d9690;
+      --lime: #c4f06b;
+      --lime-dark: #9ac946;
+      --red: #ff7777;
+      --radius: 16px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 248px; flex: 0 0 248px; padding: 28px 18px; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; background: #151715;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 34px; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--lime); color: #141711; font-weight: 900; font-size: 19px; }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: .04em; }
+    .brand-sub { margin-top: 3px; color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .nav-label { padding: 0 12px 10px; color: #69716b; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .nav { display: grid; gap: 6px; }
+    .nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: transparent; color: #a7afa9; text-align: left; font-size: 13px; font-weight: 600; transition: .18s; }
+    .nav-btn:hover { background: #202320; color: var(--text); }
+    .nav-btn.active { background: #2b3423; color: var(--lime); }
+    .nav-icon { width: 20px; text-align: center; font-size: 16px; }
+    .sidebar-bottom { margin-top: auto; padding: 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .online-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--lime); }
+    .main { width: 100%; min-width: 0; }
+    .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 38px; border-bottom: 1px solid var(--line); }
+    .topbar-title { font-size: 13px; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: 15px; }
+    .today { color: #b6beb8; font-size: 12px; }
+    .avatar { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #48513f; border-radius: 50%; background: #30392a; color: var(--lime); font-size: 12px; font-weight: 800; }
+    .content { max-width: 1440px; margin: auto; padding: 34px 38px 56px; }
+    .page { display: none; }
+    .page.active { display: block; animation: appear .2s ease-out; }
+    @keyframes appear { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 25px; }
+    .eyebrow { margin-bottom: 8px; color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(24px, 3vw, 31px); letter-spacing: -.04em; }
+    .subtitle { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 700; transition: .18s; }
+    .btn:hover { border-color: #59624f; transform: translateY(-1px); }
+    .btn-primary { border-color: var(--lime); background: var(--lime); color: #1a2111; }
+    .btn-primary:hover { border-color: #d3fb80; background: #d3fb80; }
+    .btn-small { min-height: 32px; padding: 0 10px; font-size: 11px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card, .card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .stat-card { min-height: 135px; padding: 18px 19px; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; }
+    .stat-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: #293025; color: var(--lime); font-size: 15px; }
+    .stat-value { margin-top: 18px; font-size: 29px; font-weight: 750; letter-spacing: -.04em; }
+    .stat-note { margin-top: 4px; color: #7d8780; font-size: 11px; }
+    .dashboard-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
+    .card { overflow: hidden; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .card-title { font-size: 13px; font-weight: 750; }
+    .card-caption { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .card-body { padding: 18px 20px; }
+    .quick-check { display: flex; align-items: center; gap: 13px; padding: 14px; border: 1px solid #37402d; border-radius: 12px; background: #20271a; }
+    .check-icon { width: 40px; height: 40px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 11px; background: #303c24; color: var(--lime); font-size: 19px; }
+    .quick-check strong { display: block; font-size: 12px; }
+    .quick-check p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .quick-check .btn { margin-left: auto; flex: 0 0 auto; }
+    .mini-list { display: grid; }
+    .mini-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid #252a27; }
+    .mini-row:last-child { padding-bottom: 0; border-bottom: 0; }
+    .person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .person-avatar { width: 34px; height: 34px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 10px; background: #2b302c; color: #cad3cc; font-size: 11px; font-weight: 800; }
+    .person-name { overflow: hidden; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .person-sub { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .status { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 20px; background: #263020; color: var(--lime); font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .status.inactive { background: #302525; color: #f39898; }
+    .status.today-status { background: #222c33; color: #91c9ef; }
+    .toolbar { display: flex; align-items: center; gap: 10px; }
+    .search { width: min(250px, 35vw); height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 10px; outline: 0; background: var(--panel); color: var(--text); font-size: 12px; }
+    .search:focus, .field input:focus, .field select:focus { border-color: #8caa5d; box-shadow: 0 0 0 3px #c4f06b15; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    th { padding: 12px 16px; color: #7f8982; font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    td { padding: 13px 16px; border-top: 1px solid #272c29; color: #c4cbc6; font-size: 11px; }
+    td:first-child, th:first-child { padding-left: 20px; }
+    td:last-child, th:last-child { padding-right: 20px; }
+    .member-cell { display: flex; align-items: center; gap: 10px; }
+    .member-cell .person-avatar { width: 32px; height: 32px; }
+    .cell-main { color: var(--text); font-size: 11px; font-weight: 650; }
+    .cell-sub { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .actions { display: flex; gap: 6px; }
+    .icon-btn { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: #aeb6b0; }
+    .icon-btn:hover { background: #282d29; color: var(--text); }
+    .icon-btn.delete:hover { border-color: #673c3c; color: var(--red); }
+    .attendance-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 16px; }
+    .checkin-card { padding: 25px; }
+    .checkin-mark { width: 52px; height: 52px; display: grid; place-items: center; margin-bottom: 18px; border-radius: 15px; background: #2b3521; color: var(--lime); font-size: 24px; }
+    .checkin-card h2 { margin: 0; font-size: 19px; letter-spacing: -.03em; }
+    .checkin-card > p { max-width: 460px; margin: 8px 0 22px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .checkin-form { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 10px; }
+    .field { display: grid; gap: 7px; }
+    .field label { color: #aab2ac; font-size: 11px; font-weight: 650; }
+    .field input, .field select { width: 100%; height: 41px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; outline: 0; background: #121513; color: var(--text); font-size: 12px; }
+    .field input::placeholder { color: #656e68; }
+    .checkin-form .btn { height: 41px; }
+    .note { margin-top: 15px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; color: #9da69f; font-size: 10px; line-height: 1.6; }
+    .filter-date { width: 155px; height: 36px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font-size: 11px; }
+    .empty { padding: 33px 16px; color: var(--muted); text-align: center; font-size: 12px; }
+    .empty-icon { margin-bottom: 8px; font-size: 23px; opacity: .7; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 20; display: none; place-items: center; padding: 18px; background: #000a; backdrop-filter: blur(5px); }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: min(500px, 100%); max-height: 90vh; overflow-y: auto; border: 1px solid #343a35; border-radius: 18px; background: #191c1a; box-shadow: 0 24px 80px #0008; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { margin: 0; font-size: 17px; }
+    .close-btn { width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 20px; }
+    .modal-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 20px 22px 22px; }
+    .field.full { grid-column: 1 / -1; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 9px; grid-column: 1 / -1; padding-top: 6px; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 30; max-width: min(380px, calc(100vw - 32px)); padding: 13px 17px; transform: translateY(15px); border: 1px solid #48533e; border-radius: 11px; background: #252d20; color: var(--text); box-shadow: 0 12px 35px #0005; font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.error { border-color: #694040; background: #312222; }
+    .auth-screen { display: grid; min-height: 100vh; place-items: center; padding: 28px; background: radial-gradient(ellipse at 18% 18%, #26351f 0, transparent 38%), radial-gradient(ellipse at 90% 82%, #27241b 0, transparent 34%), #101311; }
+    .auth-card { display: grid; grid-template-columns: 1.05fr .95fr; width: min(940px, 100%); overflow: hidden; border: 1px solid #343b34; border-radius: 26px; background: #171b18; box-shadow: 0 32px 100px #0008; }
+    .auth-story { position: relative; display: flex; min-height: 550px; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 38px; background: linear-gradient(145deg, #25351e, #161c17 65%, #151816); }
+    .auth-story:after { position: absolute; right: -90px; bottom: -180px; width: 420px; height: 420px; border: 1px solid #c4f06b24; border-radius: 50%; box-shadow: 0 0 0 36px #c4f06b09, 0 0 0 72px #c4f06b06; content: ""; }
+    .auth-story-copy, .auth-brand, .auth-foot { position: relative; z-index: 1; }
+    .auth-brand { display: flex; align-items: center; gap: 12px; }
+    .auth-brand .brand-mark { width: 44px; height: 44px; border-radius: 14px; font-size: 21px; }
+    .auth-story h1 { max-width: 390px; margin: 18px 0 12px; font-size: clamp(32px, 4vw, 46px); line-height: 1.08; letter-spacing: -.055em; }
+    .auth-story-copy p { max-width: 380px; margin: 0; color: #a7b1a6; font-size: 14px; line-height: 1.75; }
+    .auth-foot { color: #849083; font-size: 11px; }
+    .auth-form-side { display: flex; flex-direction: column; justify-content: center; padding: 48px; }
+    .auth-kicker { color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .auth-form-side h2 { margin: 10px 0 8px; font-size: 26px; letter-spacing: -.04em; }
+    .auth-description { margin: 0 0 26px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .auth-form { display: grid; gap: 15px; }
+    .auth-form .field input { height: 46px; }
+    .auth-form .btn { height: 46px; margin-top: 5px; }
+    .auth-security { margin-top: 19px; padding: 12px 13px; border: 1px solid #343a32; border-radius: 10px; color: #9da69f; font-size: 10px; line-height: 1.6; }
+    .auth-links { margin-top: 17px; color: #969f98; text-align: center; font-size: 11px; }
+    .auth-links a, .portal-link { color: var(--lime); text-decoration: none; }
+    .auth-links a:hover, .portal-link:hover { text-decoration: underline; }
+    body:not(.authenticated) .app { display: none; }
+    body.authenticated .auth-screen { display: none; }
+    .member-auth-screen, .member-portal { display: none; }
+    body.member-login .auth-screen { display: none; }
+    body.member-login .member-auth-screen { display: grid; }
+    body.member-authenticated .auth-screen, body.member-authenticated .member-auth-screen, body.member-authenticated .app { display: none; }
+    body.member-authenticated .member-portal { display: block; }
+    .member-portal { min-height: 100vh; padding: 28px clamp(18px, 5vw, 56px) 48px; }
+    .member-topbar { display: flex; align-items: center; justify-content: space-between; max-width: 1160px; margin: auto; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    .member-content { max-width: 1050px; margin: 55px auto 0; }
+    .member-hero { position: relative; overflow: hidden; padding: clamp(24px, 5vw, 42px); border: 1px solid #3c4933; border-radius: 22px; background: radial-gradient(ellipse at 86% 20%, #475c2e55, transparent 38%), linear-gradient(120deg, #20291d, #191d19); }
+    .member-hero .eyebrow { color: var(--lime); font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .member-hero h1 { margin: 12px 0 7px; font-size: clamp(29px, 4vw, 40px); letter-spacing: -.05em; }
+    .member-hero p { margin: 0; color: #a4ada6; font-size: 12px; }
+    .member-state { display: inline-flex; margin-top: 15px; padding: 6px 10px; border-radius: 20px; background: #263020; color: var(--lime); font-size: 10px; font-weight: 700; }
+    .member-state.expired { background: #302525; color: #f39898; }
+    .member-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin: 16px 0; }
+    .member-summary-card { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .member-summary-label { color: var(--muted); font-size: 10px; }
+    .member-summary-value { margin-top: 9px; font-size: 17px; font-weight: 750; }
+    .member-dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .member-checkin { display: flex; min-height: 205px; flex-direction: column; align-items: flex-start; justify-content: center; padding: 24px; }
+    .member-checkin h2 { margin: 0; font-size: 18px; }
+    .member-checkin p { margin: 8px 0 19px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .member-checkin .btn:disabled { cursor: not-allowed; opacity: .48; transform: none; }
+    .member-history { display: grid; gap: 0; }
+    .member-history-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #252a27; color: #c4cbc6; font-size: 11px; }
+    .member-history-row:last-child { border-bottom: 0; }
+    .member-state { color: var(--lime); }
+    .member-state.expired { color: #f39898; }
+    .member-auth-links { margin-top: 17px; color: #969f98; text-align: center; font-size: 11px; }
+    .member-auth-links a, .member-auth-links button { border: 0; padding: 0; background: transparent; color: var(--lime); font: inherit; text-decoration: none; cursor: pointer; }
+    .member-auth-links a:hover, .member-auth-links button:hover { text-decoration: underline; }
+    .member-portal-link { margin: 0 10px 0 auto; font-size: 11px; }
+    .portal-callout { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 17px; border: 1px solid #35412e; border-radius: 12px; background: #20271a; }
+    .portal-callout strong { display: block; font-size: 12px; }
+    .portal-callout p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .topbar-right { gap: 11px; }
+    .signout-btn { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: transparent; color: #b7c0b9; font-size: 11px; }
+    .signout-btn:hover { border-color: #65705f; color: var(--text); }
+    @media (max-width: 950px) {
+      .sidebar { width: 205px; flex-basis: 205px; }
+      .content { padding: 28px 24px 42px; }
+      .topbar { padding: 0 24px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .attendance-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 650px) {
+      .auth-screen { padding: 14px; }
+      .auth-card { grid-template-columns: 1fr; border-radius: 20px; }
+      .auth-story { min-height: 195px; padding: 23px; }
+      .auth-story h1 { margin: 16px 0 7px; font-size: 29px; }
+      .auth-story-copy p { font-size: 11px; }
+      .auth-foot { margin-top: 18px; font-size: 9px; }
+      .auth-form-side { padding: 27px 23px; }
+      .member-portal-link { margin-left: 0; }
+      .portal-callout { align-items: flex-start; flex-direction: column; }
+      .member-portal { padding: 18px 16px 35px; }
+      .member-content { margin-top: 30px; }
+      .member-summary { grid-template-columns: 1fr; gap: 9px; }
+      .member-summary-card { padding: 14px; }
+      .member-summary-value { margin-top: 5px; font-size: 15px; }
+      .member-dashboard-grid { grid-template-columns: 1fr; }
+      .app { display: block; }
+      .sidebar { width: 100%; padding: 13px 14px 10px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding: 0 4px 12px; }
+      .brand-mark { width: 32px; height: 32px; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .nav { display: flex; gap: 5px; overflow-x: auto; }
+      .nav-btn { width: auto; flex: 0 0 auto; padding: 9px 11px; font-size: 11px; }
+      .nav-icon { width: auto; }
+      .topbar { height: 52px; padding: 0 17px; }
+      .topbar-title { font-size: 11px; }
+      .today, .member-portal-link { display: none; }
+      .topbar-right { gap: 7px; }
+      .content { padding: 24px 16px 38px; }
+      .page-heading { align-items: flex-start; }
+      .page-heading .btn { padding: 0 10px; font-size: 11px; }
+      .stats { gap: 9px; }
+      .stat-card { min-height: 116px; padding: 14px; }
+      .stat-value { margin-top: 13px; font-size: 25px; }
+      .stat-top { font-size: 10px; }
+      .quick-check { align-items: flex-start; flex-wrap: wrap; }
+      .quick-check .btn { margin-left: 53px; }
+      .toolbar { width: 100%; }
+      .search { width: 100%; flex: 1; }
+      .page-heading:has(.toolbar) { align-items: flex-start; flex-direction: column; }
+      .checkin-form { grid-template-columns: 1fr; }
+      .checkin-form .btn { width: 100%; }
+      .modal-form { grid-template-columns: 1fr; }
+      .field.full, .modal-actions { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+  <section class="auth-screen" aria-label="Admin sign in">
+    <div class="auth-card">
+      <div class="auth-story">
+        <div class="auth-brand"><div class="brand-mark">I</div><div><div class="brand-name">IRON HOUSE</div><div class="brand-sub">Gym management</div></div></div>
+        <div class="auth-story-copy"><div class="eyebrow">Built for better operations</div><h1>Your gym.<br>In great shape.</h1><p>Members, memberships aur daily attendance ko ek focused workspace se manage karein.</p></div>
+        <div class="auth-foot">IRON HOUSE · ADMIN WORKSPACE</div>
+      </div>
+      <div class="auth-form-side">
+        <div class="auth-kicker">Firebase secure access</div>
+        <h2>Admin sign in</h2>
+        <p class="auth-description">Firebase admin account ke email aur password se sign in karein.</p>
+        <form class="auth-form" id="adminAuthForm">
+          <div class="field"><label for="adminUsername">Admin email</label><input id="adminUsername" required type="email" maxlength="120" autocomplete="username" placeholder="admin@example.com"></div>
+          <div class="field"><label for="adminPassword">Password</label><input id="adminPassword" required type="password" minlength="6" autocomplete="current-password" placeholder="Firebase password"></div>
+          <button class="btn btn-primary" type="submit" id="adminAuthSubmit">Sign in to dashboard <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="auth-security">Admin account Firebase Authentication mein create karein. Is project ka admin UID rules file mein allow-listed hai; database rules publish karna zaroori hai.</div>
+        <div class="auth-links"><a href="#member-login" data-open-member-login>Member sign in →</a></div>
+      </div>
+    </div>
+  </section>
+  <section class="auth-screen member-auth-screen" aria-label="Member sign in">
+    <div class="auth-card">
+      <div class="auth-story">
+        <div class="auth-brand"><div class="brand-mark">I</div><div><div class="brand-name">IRON HOUSE</div><div class="brand-sub">Member portal</div></div></div>
+        <div class="auth-story-copy"><div class="eyebrow">Show up. Get stronger.</div><h1>Your training.<br>In great shape.</h1><p>Apne member credentials se sign in karein, attendance mark karein aur membership details dekhein.</p></div>
+        <div class="auth-foot">IRON HOUSE · MEMBER PORTAL</div>
+      </div>
+      <div class="auth-form-side">
+        <div class="auth-kicker">Member access</div>
+        <h2>Welcome back</h2>
+        <p class="auth-description">Admin se mila hua Member ID aur password enter karein.</p>
+        <form class="auth-form" id="memberLoginForm">
+          <div class="field"><label for="memberLoginId">Member ID</label><input id="memberLoginId" required maxlength="40" autocomplete="username" placeholder="Jaise: GYM-0001"></div>
+          <div class="field"><label for="memberLoginPassword">Password</label><input id="memberLoginPassword" required type="password" autocomplete="current-password" placeholder="Aapka member password"></div>
+          <button class="btn btn-primary" type="submit">Open member dashboard <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="auth-security">Member ID aur password gym admin se lein. Account aur attendance Firebase se sync hote hain, isliye aap apne phone se bhi sign in kar sakte hain.</div>
+        <div class="member-auth-links"><button type="button" data-back-admin>← Admin sign in</button></div>
+      </div>
+    </div>
+  </section>
+  <section class="member-portal" aria-label="Member dashboard">
+    <header class="member-topbar">
+      <div class="auth-brand"><div class="brand-mark">I</div><div><div class="brand-name">IRON HOUSE</div><div class="brand-sub">Member portal</div></div></div>
+      <button class="signout-btn" id="memberSignOut" type="button">Sign out</button>
+    </header>
+    <main class="member-content">
+      <section class="member-hero">
+        <div class="eyebrow">Your training space</div>
+        <h1>Namaste, <span id="memberGreeting">Member</span></h1>
+        <p>Your membership aur attendance — ek hi jagah.</p>
+        <div class="member-state" id="memberStateBadge">Active membership</div>
+      </section>
+      <div class="member-summary">
+        <article class="member-summary-card"><div class="member-summary-label">Member ID</div><div class="member-summary-value" id="memberDashboardId">—</div></article>
+        <article class="member-summary-card"><div class="member-summary-label">Membership plan</div><div class="member-summary-value" id="memberDashboardPlan">—</div></article>
+        <article class="member-summary-card"><div class="member-summary-label">Valid through</div><div class="member-summary-value" id="memberDashboardExpiry">—</div></article>
+      </div>
+      <div class="member-dashboard-grid">
+        <article class="card member-checkin">
+          <h2 id="memberCheckinTitle">Ready to train?</h2>
+          <p id="memberCheckinMessage">Apni attendance mark karne ke liye neeche button dabayein.</p>
+          <button class="btn btn-primary" id="memberCheckinButton" type="button">✓ Mark today's attendance</button>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><div class="card-title">Your recent attendance</div><div class="card-caption">Aapke latest check-ins</div></div></div>
+          <div class="card-body"><div class="member-history" id="memberAttendanceHistory"></div></div>
+        </article>
+      </div>
+      <div class="note">Apna password private rakhein. Membership ya account details ke liye gym admin se contact karein.</div>
+    </main>
+  </section>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">I</div>
+        <div><div class="brand-name">IRON HOUSE</div><div class="brand-sub">Gym management</div></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">⌂</span> Dashboard</button>
+        <button class="nav-btn" data-page="members"><span class="nav-icon">♙</span> Members</button>
+        <button class="nav-btn" data-page="attendance"><span class="nav-icon">◷</span> Attendance</button>
+      </nav>
+      <div class="sidebar-bottom"><span class="online-dot"></span> Your gym, in one place.<br>Data syncs securely with Firebase.</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">Gym management / <span id="topbarPage">Dashboard</span></div>
+        <div class="topbar-right"><a class="portal-link member-portal-link" href="#member-login" data-open-member-login>Member portal ↗</a><span class="today" id="todayLabel"></span><div class="avatar">IH</div><button class="signout-btn" id="adminSignOut" type="button">Sign out</button></div>
+      </header>
+
+      <div class="content">
+        <section class="page active" id="page-dashboard">
+          <div class="page-heading">
+            <div><div class="eyebrow">Your gym at a glance</div><h1>Dashboard</h1><p class="subtitle">Aaj gym mein kya ho raha hai, yahan dekhein.</p></div>
+            <button class="btn btn-primary" data-open-add>＋ Naya member</button>
+          </div>
+          <div class="stats">
+            <article class="stat-card"><div class="stat-top"><span>Total members</span><span class="stat-icon">♙</span></div><div class="stat-value" id="statTotal">0</div><div class="stat-note">Sabhi registered members</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Active members</span><span class="stat-icon">↗</span></div><div class="stat-value" id="statActive">0</div><div class="stat-note">Aaj ke din active membership</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Today's check-ins</span><span class="stat-icon">◷</span></div><div class="stat-value" id="statToday">0</div><div class="stat-note">Aaj gym aaye members</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Monthly fees</span><span class="stat-icon">₹</span></div><div class="stat-value" id="statFees">₹0</div><div class="stat-note">Active members ki total fees</div></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="card">
+              <div class="card-head"><div><div class="card-title">Recent members</div><div class="card-caption">Naye join karne wale members</div></div><button class="btn btn-small" data-goto="members">Sab dekhein →</button></div>
+              <div class="card-body"><div class="mini-list" id="recentMembers"></div></div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><div class="card-title">Quick attendance</div><div class="card-caption">Member khud check-in kar sakta hai</div></div></div>
+              <div class="card-body">
+                <div class="portal-callout"><div><strong>Member self check-in</strong><p>Members apne Member ID aur password se sign in karke attendance mark karein.</p></div><a class="btn btn-primary btn-small" href="#member-login" data-open-member-login>Open member portal ↗</a></div>
+                <div style="height:20px"></div>
+                <div class="card-title" style="margin-bottom:4px">Aaj ki attendance</div>
+                <div class="card-caption" id="todayAttendanceCaption">Abhi tak koi check-in nahi</div>
+                <div class="mini-list" id="todayAttendanceList"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" id="page-members">
+          <div class="page-heading">
+            <div><div class="eyebrow">People & memberships</div><h1>Members</h1><p class="subtitle">Members add karein, unki details aur membership manage karein.</p></div>
+            <div class="toolbar"><input class="search" id="memberSearch" type="search" placeholder="Naam, ID ya phone search karein..." aria-label="Search members"><button class="btn btn-primary" data-open-add>＋ Add member</button></div>
+          </div>
+          <article class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Member</th><th>Member ID</th><th>Phone</th><th>Plan</th><th>Valid until</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="membersTable"></tbody>
+              </table>
+              <div class="empty" id="membersEmpty" hidden><div class="empty-icon">♙</div>Abhi koi member nahi. Pehla member add karein.</div>
+            </div>
+          </article>
+        </section>
+
+        <section class="page" id="page-attendance">
+          <div class="page-heading">
+            <div><div class="eyebrow">Daily check-ins</div><h1>Attendance</h1><p class="subtitle">Members apne Member ID aur password se attendance laga sakte hain.</p></div>
+          </div>
+          <div class="attendance-layout">
+            <article class="card checkin-card">
+              <div class="checkin-mark">↗</div>
+              <h2>Member check-in portal</h2>
+              <p>Members apne ID aur password se sign in karke wahan attendance mark kar sakte hain.</p>
+              <a class="btn btn-primary" href="#member-login" data-open-member-login>Open member portal ↗</a>
+              <div class="note">Member check-ins Firebase Realtime Database mein turant sync hote hain.</div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><div class="card-title">Attendance summary</div><div class="card-caption">Aaj check-in kar chuke members</div></div></div>
+              <div class="card-body">
+                <div class="stat-value" style="margin:0 0 4px" id="attendanceCount">0</div>
+                <div class="card-caption">check-ins today</div>
+                <div class="mini-list" id="attendanceSummary"></div>
+              </div>
+            </article>
+          </div>
+          <article class="card" style="margin-top:16px">
+            <div class="card-head"><div><div class="card-title">Attendance history</div><div class="card-caption">Date ke hisaab se check-ins dekhein</div></div><input class="filter-date" id="attendanceDate" type="date" aria-label="Filter attendance by date"></div>
+            <div class="table-wrap"><table><thead><tr><th>Member</th><th>Member ID</th><th>Date</th><th>Check-in time</th></tr></thead><tbody id="attendanceTable"></tbody></table><div class="empty" id="attendanceEmpty" hidden><div class="empty-icon">◷</div>Is din ke liye koi attendance record nahi hai.</div></div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="memberModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head"><h2 id="modalTitle">Naya member add karein</h2><button class="close-btn" type="button" aria-label="Close" data-close-modal>×</button></div>
+      <form class="modal-form" id="memberForm">
+        <input id="memberEditId" type="hidden">
+        <div class="field full"><label for="memberName">Member ka naam *</label><input id="memberName" required maxlength="70" placeholder="Jaise: Rahul Sharma"></div>
+        <div class="field"><label for="memberPhone">Phone number *</label><input id="memberPhone" required type="tel" maxlength="20" placeholder="10-digit mobile number"></div>
+        <div class="field"><label for="memberPassword">Member password (new member only) *</label><input id="memberPassword" required type="text" minlength="8" maxlength="40" autocomplete="off" placeholder="Auto-generated password"></div>
+        <div class="field"><label for="memberPlan">Membership plan</label><select id="memberPlan"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></div>
+        <div class="field"><label for="memberFee">Monthly fee (₹)</label><input id="memberFee" type="number" min="0" max="1000000" step="1" value="1500" required></div>
+        <div class="field"><label for="memberStart">Membership start</label><input id="memberStart" type="date" required></div>
+        <div class="modal-actions"><button class="btn" type="button" data-close-modal>Cancel</button><button class="btn btn-primary" type="submit" id="saveMemberBtn">Member save karein</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { createUserWithEmailAndPassword, deleteUser, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { get, getDatabase, onValue, ref, runTransaction, set, update } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+    (function () {
+      "use strict";
+      const MEMBER_SESSION_KEY = "iron-house-member-session-v1";
+      const ADMIN_UID = "AEqzqmz9mkUkp0wjCzqrRx5YQGq1";
+      const firebaseConfig = {
+        apiKey: "AIzaSyCR37OCdgAiyrFMM3NSvbvXEdr9IHfW1qk",
+        authDomain: "collections-c4559.firebaseapp.com",
+        databaseURL: "https://collections-c4559-default-rtdb.firebaseio.com",
+        projectId: "collections-c4559",
+        storageBucket: "collections-c4559.firebasestorage.app",
+        messagingSenderId: "1017331923465",
+        appId: "1:1017331923465:web:07fcfee3b01c95c55856d8",
+        measurementId: "G-ZBRTHQBW5Y"
+      };
+      const firebaseApp = initializeApp(firebaseConfig);
+      const auth = getAuth(firebaseApp);
+      const database = getDatabase(firebaseApp);
+      const memberProvisioningApp = initializeApp(firebaseConfig, "memberProvisioning");
+      const memberProvisioningAuth = getAuth(memberProvisioningApp);
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+      const today = localDateString(new Date());
+      let state = { members: [], attendance: [] };
+      let toastTimer;
+      let renewalMode = false;
+      let activeMemberId = null;
+      let realtimeUnsubscribers = [];
+      let authStateRevision = 0;
+
+      function localDateString(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function stopRealtimeListeners() {
+        realtimeUnsubscribers.forEach((unsubscribe) => unsubscribe());
+        realtimeUnsubscribers = [];
+      }
+
+      function recordsToMembers(value) {
+        return Object.entries(value || {})
+          .map(([id, member]) => ({ ...member, id }))
+          .filter((member) => member.status !== "deleted");
+      }
+
+      function recordsToAttendance(value) {
+        return Object.entries(value || {}).flatMap(([memberId, dates]) =>
+          Object.values(dates || {}).map((entry) => ({ ...entry, memberId }))
+        );
+      }
+
+      function watchAdminData() {
+        stopRealtimeListeners();
+        realtimeUnsubscribers = [
+          onValue(ref(database, "members"), (snapshot) => {
+            state.members = recordsToMembers(snapshot.val());
+            render();
+          }, (error) => {
+            console.error("Could not read gym members from Firebase.", error);
+            showToast("Members load nahi hue. Firebase database rules check karein.", true);
+          }),
+          onValue(ref(database, "attendance"), (snapshot) => {
+            state.attendance = recordsToAttendance(snapshot.val());
+            render();
+          }, (error) => {
+            console.error("Could not read attendance from Firebase.", error);
+            showToast("Attendance load nahi hui. Firebase database rules check karein.", true);
+          })
+        ];
+      }
+
+      function watchMemberData(memberId, uid) {
+        stopRealtimeListeners();
+        realtimeUnsubscribers = [
+          onValue(ref(database, `members/${memberId}`), (snapshot) => {
+            const member = snapshot.val();
+            if (!member || member.authUid !== uid || member.status === "deleted") {
+              showToast("Member account active nahi hai. Admin se contact karein.", true);
+              signOut(auth).catch((error) => {
+                console.error("Could not sign out inactive member.", error);
+              });
+              return;
+            }
+            state.members = [{ ...member, id: memberId }];
+            renderMemberPortal(state.members[0]);
+          }, (error) => {
+            console.error("Could not read member profile from Firebase.", error);
+            showToast("Member profile load nahi hua. Firebase database rules check karein.", true);
+          }),
+          onValue(ref(database, `attendance/${memberId}`), (snapshot) => {
+            state.attendance = recordsToAttendance({ [memberId]: snapshot.val() });
+            const member = getActiveMember();
+            if (member) renderMemberPortal(member);
+          }, (error) => {
+            console.error("Could not read member attendance from Firebase.", error);
+            showToast("Attendance history load nahi hui. Firebase database rules check karein.", true);
+          })
+        ];
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[char]));
+      }
+
+      function formatDate(value) {
+        if (!value) return "—";
+        const parts = value.split("-");
+        if (parts.length !== 3) return "—";
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function endDate(start, months) {
+        const date = new Date(`${start}T12:00:00`);
+        const originalDay = date.getDate();
+        date.setDate(1);
+        date.setMonth(date.getMonth() + Number(months));
+        const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+        date.setDate(Math.min(originalDay, lastDay));
+        date.setDate(date.getDate() - 1);
+        return localDateString(date);
+      }
+
+      function isActive(member) {
+        return member.startDate <= today && member.endDate >= today;
+      }
+
+      function initials(name) {
+        return String(name || "?").trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
+      }
+
+      function showToast(message, isError) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.toggle("error", Boolean(isError));
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+      }
+
+      function attendanceToday() {
+        return state.attendance.filter((entry) => entry.date === today);
+      }
+
+      function generateMemberPassword() {
+        const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const random = new Uint8Array(10);
+        crypto.getRandomValues(random);
+        return Array.from(random, (value) => alphabet[value & 31]).join("");
+      }
+
+      function renewalStartDate(member) {
+        if (member.endDate < today) return today;
+        const start = new Date(`${member.endDate}T12:00:00`);
+        start.setDate(start.getDate() + 1);
+        return localDateString(start);
+      }
+
+      function getActiveMember() {
+        return state.members.find((member) => member.id === activeMemberId) || null;
+      }
+
+      function renderMemberPortal(member) {
+        if (!member) return;
+        $("#memberGreeting").textContent = member.name;
+        $("#memberDashboardId").textContent = member.id;
+        $("#memberDashboardPlan").textContent = `${member.plan} month${Number(member.plan) === 1 ? "" : "s"}`;
+        $("#memberDashboardExpiry").textContent = formatDate(member.endDate);
+
+        const active = isActive(member);
+        const checkedIn = state.attendance.some((entry) => entry.memberId === member.id && entry.date === today);
+        const checkinButton = $("#memberCheckinButton");
+        checkinButton.disabled = !active || checkedIn;
+        $("#memberCheckinTitle").textContent = checkedIn ? "You're checked in" : active ? "Ready to train?" : "Membership inactive";
+        $("#memberCheckinMessage").textContent = checkedIn
+          ? "Aaj ki attendance mark ho chuki hai. Kal phir check in karein."
+          : active
+            ? "Apni attendance mark karne ke liye neeche button dabayein."
+            : "Aapki membership abhi active nahi hai. Renewal ke liye gym admin se baat karein.";
+        $("#memberStateBadge").textContent = active ? "Active membership" : "Membership inactive";
+        $("#memberStateBadge").classList.toggle("expired", !active);
+
+        const recent = state.attendance
+          .filter((entry) => entry.memberId === member.id)
+          .sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time))
+          .slice(0, 5);
+        $("#memberAttendanceHistory").innerHTML = recent.length
+          ? recent.map((entry) => `<div class="member-history-row"><span>${formatDate(entry.date)}</span><span>${escapeHtml(entry.time)}</span></div>`).join("")
+          : `<div class="empty">Abhi attendance history nahi hai.</div>`;
+      }
+
+      function whatsappNumber(phone) {
+        let digits = String(phone || "").replace(/\D/g, "");
+        if (digits.length === 11 && digits.charAt(0) === "0") digits = digits.slice(1);
+        if (digits.length === 10) digits = `91${digits}`;
+        return /^\d{10,15}$/.test(digits) ? digits : "";
+      }
+
+      function memberAuthEmail(memberId) {
+        return `${String(memberId).toLowerCase()}@members.ironhouse.app`;
+      }
+
+      function toFirebaseMember(member) {
+        return {
+          authUid: member.authUid,
+          name: member.name,
+          phone: member.phone,
+          plan: Number(member.plan),
+          fee: Number(member.fee),
+          startDate: member.startDate,
+          endDate: member.endDate,
+          createdAt: member.createdAt,
+          status: member.status || "active"
+        };
+      }
+
+      function showFirebaseError(error, fallback) {
+        console.error(fallback, error);
+        const messages = {
+          "auth/invalid-credential": "Email ya password sahi nahi hai.",
+          "auth/user-not-found": "Account nahi mila. Firebase Console mein pehle admin account banayein.",
+          "auth/wrong-password": "Email ya password sahi nahi hai.",
+          "auth/email-already-in-use": "Is Member ID ka Firebase account pehle se maujood hai.",
+          "auth/weak-password": "Password kam se kam 6 characters ka hona chahiye.",
+          "auth/operation-not-allowed": "Firebase Console mein Email/Password sign-in enable karein.",
+          "database/permission-denied": "Firebase database rules ne request rok di. Rules aur admin UID check karein."
+        };
+        showToast(messages[error.code] || fallback, true);
+      }
+
+      function whatsappLink(member, isRenewal, includeCredentials) {
+        const number = whatsappNumber(member.phone);
+        if (!number) return "";
+        const greeting = isRenewal
+          ? `Namaste ${member.name}, aapki Iron House membership renew ho gayi hai.`
+          : includeCredentials
+            ? `Namaste ${member.name}, Iron House join karne ke liye welcome! Aapki membership activate ho gayi hai.`
+            : `Namaste ${member.name}, yeh aapki Iron House membership details hain.`;
+        const credentials = includeCredentials ? `\nMember ID: ${member.id}\nPassword: ${member.password}` : "";
+        const portalLink = /^https?:$/.test(location.protocol) ? `\nMember portal: ${location.href.split("#")[0]}#member-login` : "";
+        const message = `${greeting}\nPlan: ${member.plan} month${Number(member.plan) === 1 ? "" : "s"}\nValid through: ${formatDate(member.endDate)}\nMonthly fee: ₹${Number(member.fee || 0).toLocaleString("en-IN")}${credentials}${portalLink}`;
+        return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+      }
+
+      function openWhatsApp(member, isRenewal, includeCredentials) {
+        const url = whatsappLink(member, isRenewal, includeCredentials);
+        if (!url) {
+          showToast("Member save ho gaya, lekin valid WhatsApp number nahi hai.", true);
+          return;
+        }
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast("WhatsApp par message ready hai — send karne se pehle details check karein.");
+      }
+
+      function render() {
+        renderDashboard();
+        renderMembers($("#memberSearch").value);
+        renderAttendance();
+      }
+
+      function renderDashboard() {
+        const active = state.members.filter(isActive);
+        const checkins = attendanceToday();
+        $("#statTotal").textContent = state.members.length;
+        $("#statActive").textContent = active.length;
+        $("#statToday").textContent = checkins.length;
+        $("#statFees").textContent = `₹${active.reduce((sum, member) => sum + (Number(member.fee) || 0), 0).toLocaleString("en-IN")}`;
+
+        const recent = [...state.members].sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
+        $("#recentMembers").innerHTML = recent.length ? recent.map((member) => `
+          <div class="mini-row"><div class="person"><div class="person-avatar">${escapeHtml(initials(member.name))}</div><div><div class="person-name">${escapeHtml(member.name)}</div><div class="person-sub">${escapeHtml(member.id)} · Joined ${formatDate(member.startDate)}</div></div></div>
+          <span class="status ${isActive(member) ? "" : "inactive"}">${isActive(member) ? "Active" : "Expired"}</span></div>`).join("") : `<div class="empty">Naye members yahan dikhai denge.</div>`;
+
+        $("#todayAttendanceCaption").textContent = checkins.length ? `${checkins.length} member${checkins.length === 1 ? "" : "s"} ne check-in kiya` : "Abhi tak koi check-in nahi";
+        const todayRows = [...checkins].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 3);
+        $("#todayAttendanceList").innerHTML = todayRows.map((entry) => {
+          const member = state.members.find((item) => item.id === entry.memberId);
+          if (!member) return "";
+          return `<div class="mini-row"><div class="person"><div class="person-avatar">${escapeHtml(initials(member.name))}</div><div><div class="person-name">${escapeHtml(member.name)}</div><div class="person-sub">${escapeHtml(member.id)}</div></div></div><span class="status today-status">${escapeHtml(entry.time)}</span></div>`;
+        }).join("");
+      }
+
+      function renderMembers(query) {
+        const normalized = String(query || "").trim().toLowerCase();
+        const members = [...state.members].sort((a, b) => a.name.localeCompare(b.name)).filter((member) =>
+          !normalized || [member.name, member.id, member.phone].some((value) => String(value || "").toLowerCase().includes(normalized))
+        );
+        $("#membersTable").innerHTML = members.map((member) => `
+          <tr>
+            <td><div class="member-cell"><div class="person-avatar">${escapeHtml(initials(member.name))}</div><div><div class="cell-main">${escapeHtml(member.name)}</div><div class="cell-sub">₹${Number(member.fee || 0).toLocaleString("en-IN")}/month</div></div></div></td>
+            <td>${escapeHtml(member.id)}</td><td>${escapeHtml(member.phone)}</td>
+            <td>${escapeHtml(member.plan)} month${Number(member.plan) === 1 ? "" : "s"}</td><td>${formatDate(member.endDate)}</td>
+            <td><span class="status ${isActive(member) ? "" : "inactive"}">${isActive(member) ? "Active" : "Expired"}</span></td>
+            <td><div class="actions"><button class="icon-btn" type="button" title="Edit member" aria-label="Edit ${escapeHtml(member.name)}" data-edit="${escapeHtml(member.id)}">✎</button><button class="icon-btn" type="button" title="Renew membership and WhatsApp" aria-label="Renew ${escapeHtml(member.name)}" data-renew="${escapeHtml(member.id)}">↻</button><button class="icon-btn" type="button" title="WhatsApp member details" aria-label="WhatsApp ${escapeHtml(member.name)}" data-whatsapp="${escapeHtml(member.id)}">WA</button><button class="icon-btn delete" type="button" title="Delete member" aria-label="Delete ${escapeHtml(member.name)}" data-delete="${escapeHtml(member.id)}">×</button></div></td>
+          </tr>`).join("");
+        $("#membersEmpty").hidden = members.length !== 0;
+      }
+
+      function renderAttendance() {
+        const checkins = attendanceToday();
+        $("#attendanceCount").textContent = checkins.length;
+        const todayEntries = [...checkins].sort((a, b) => b.time.localeCompare(a.time));
+        $("#attendanceSummary").innerHTML = todayEntries.length ? todayEntries.map((entry) => {
+          const member = state.members.find((item) => item.id === entry.memberId);
+          return member ? `<div class="mini-row"><div class="person"><div class="person-avatar">${escapeHtml(initials(member.name))}</div><div><div class="person-name">${escapeHtml(member.name)}</div><div class="person-sub">${escapeHtml(member.id)}</div></div></div><span class="status today-status">${escapeHtml(entry.time)}</span></div>` : "";
+        }).join("") : `<div class="empty">Aaj ke check-ins yahan dikhai denge.</div>`;
+
+        const selectedDate = $("#attendanceDate").value || today;
+        const entries = [...state.attendance].filter((entry) => entry.date === selectedDate).sort((a, b) => b.time.localeCompare(a.time));
+        $("#attendanceTable").innerHTML = entries.map((entry) => {
+          const member = state.members.find((item) => item.id === entry.memberId);
+          if (!member) return "";
+          return `<tr><td><div class="member-cell"><div class="person-avatar">${escapeHtml(initials(member.name))}</div><div class="cell-main">${escapeHtml(member.name)}</div></div></td><td>${escapeHtml(member.id)}</td><td>${formatDate(entry.date)}</td><td>${escapeHtml(entry.time)}</td></tr>`;
+        }).join("");
+        $("#attendanceEmpty").hidden = entries.length !== 0;
+      }
+
+      function openModal(member, isRenewal) {
+        const form = $("#memberForm");
+        form.reset();
+        renewalMode = Boolean(member && isRenewal);
+        $("#memberEditId").value = member ? member.id : "";
+        $("#memberName").value = member ? member.name : "";
+        $("#memberPhone").value = member ? member.phone : "";
+        $("#memberPassword").value = member ? "" : generateMemberPassword();
+        $("#memberPassword").required = !member;
+        $("#memberPassword").disabled = Boolean(member);
+        $("#memberPassword").placeholder = member ? "Member password change nahi hoga" : "Auto-generated password";
+        $("#memberPlan").value = member ? String(member.plan) : "1";
+        $("#memberFee").value = member ? member.fee : 1500;
+        $("#memberStart").value = renewalMode ? renewalStartDate(member) : member ? member.startDate : today;
+        $("#modalTitle").textContent = renewalMode ? "Membership renew karein" : member ? "Member details edit karein" : "Naya member add karein";
+        $("#saveMemberBtn").textContent = renewalMode ? "Renew & WhatsApp karein" : member ? "Changes save karein" : "Member add & WhatsApp karein";
+        $("#memberModal").classList.add("open");
+        $("#memberName").focus();
+      }
+
+      function closeModal() {
+        $("#memberModal").classList.remove("open");
+      }
+
+      function navigate(page) {
+        $$(".page").forEach((section) => section.classList.toggle("active", section.id === `page-${page}`));
+        $$(".nav-btn").forEach((button) => button.classList.toggle("active", button.dataset.page === page));
+        const titles = { dashboard: "Dashboard", members: "Members", attendance: "Attendance" };
+        $("#topbarPage").textContent = titles[page] || "Dashboard";
+      }
+
+      async function nextMemberId() {
+        const largest = state.members.reduce((max, member) => {
+          const match = String(member.id).match(/^GYM-(\d+)$/i);
+          return match ? Math.max(max, Number(match[1])) : max;
+        }, 0);
+        const result = await runTransaction(ref(database, "meta/lastMemberId"), (current) =>
+          Math.max(Number(current) || 0, largest) + 1
+        );
+        return `GYM-${String(result.snapshot.val()).padStart(4, "0")}`;
+      }
+
+      $$(".nav-btn").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.page)));
+      $$("[data-goto]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.goto)));
+      $$("[data-open-add]").forEach((button) => button.addEventListener("click", () => openModal(null)));
+      $$("[data-open-member-login]").forEach((link) => link.addEventListener("click", (event) => {
+        event.preventDefault();
+        sessionStorage.removeItem(MEMBER_SESSION_KEY);
+        activeMemberId = null;
+        document.body.classList.remove("authenticated", "member-authenticated");
+        document.body.classList.add("member-login");
+        history.replaceState(null, "", `${location.pathname}${location.search}#member-login`);
+        signOut(auth).catch((error) => showFirebaseError(error, "Admin sign out nahi ho paya."));
+      }));
+      $$("[data-back-admin]").forEach((button) => button.addEventListener("click", () => {
+        sessionStorage.removeItem(MEMBER_SESSION_KEY);
+        activeMemberId = null;
+        document.body.classList.remove("member-login", "member-authenticated");
+        history.replaceState(null, "", `${location.pathname}${location.search}`);
+      }));
+      $$("[data-close-modal]").forEach((button) => button.addEventListener("click", closeModal));
+      $("#memberModal").addEventListener("click", (event) => {
+        if (event.target === $("#memberModal")) closeModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeModal();
+      });
+      $("#memberSearch").addEventListener("input", (event) => renderMembers(event.target.value));
+      $("#attendanceDate").value = today;
+      $("#attendanceDate").addEventListener("change", renderAttendance);
+      $("#todayLabel").textContent = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date());
+
+      $("#memberForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!event.currentTarget.reportValidity()) return;
+        const submitButton = $("#saveMemberBtn");
+        submitButton.disabled = true;
+        (async () => {
+          const editId = $("#memberEditId").value;
+          const existing = state.members.find((member) => member.id === editId);
+          const isNewMember = !existing;
+          const wasRenewal = renewalMode;
+          const member = {
+            id: existing ? existing.id : await nextMemberId(),
+            name: $("#memberName").value.trim(),
+            phone: $("#memberPhone").value.trim(),
+            password: isNewMember ? $("#memberPassword").value.trim() : "",
+            authUid: existing ? existing.authUid : "",
+            status: existing ? existing.status : "active",
+            plan: Number($("#memberPlan").value),
+            fee: Number($("#memberFee").value),
+            startDate: $("#memberStart").value,
+            createdAt: existing ? existing.createdAt : Date.now()
+          };
+          member.endDate = endDate(member.startDate, member.plan);
+
+          if (isNewMember) {
+            let credential = null;
+            try {
+              credential = await createUserWithEmailAndPassword(
+                memberProvisioningAuth,
+                memberAuthEmail(member.id),
+                member.password
+              );
+              member.authUid = credential.user.uid;
+              await set(ref(database, `members/${member.id}`), toFirebaseMember(member));
+            } catch (error) {
+              if (credential) {
+                try {
+                  await deleteUser(credential.user);
+                } catch (deleteError) {
+                  console.error("Could not clean up an incomplete member account.", deleteError);
+                }
+              }
+              throw error;
+            } finally {
+              if (memberProvisioningAuth.currentUser) {
+                await signOut(memberProvisioningAuth).catch((error) => {
+                  console.error("Could not close the temporary member provisioning session.", error);
+                });
+              }
+            }
+          } else {
+            await update(ref(database, `members/${member.id}`), toFirebaseMember(member));
+          }
+
+          state.members = isNewMember
+            ? [...state.members.filter((item) => item.id !== member.id), member]
+            : state.members.map((item) => item.id === member.id ? member : item);
+          closeModal();
+          render();
+          renewalMode = false;
+          if (isNewMember || wasRenewal) {
+            openWhatsApp(member, wasRenewal, isNewMember);
+          } else {
+            showToast("Member details update ho gayi.");
+          }
+        })().catch((error) => showFirebaseError(error, "Member save nahi ho paya. Firebase setup aur rules check karein."))
+          .finally(() => { submitButton.disabled = false; });
+      });
+
+      $("#membersTable").addEventListener("click", (event) => {
+        const editButton = event.target.closest("[data-edit]");
+        const renewButton = event.target.closest("[data-renew]");
+        const whatsappButton = event.target.closest("[data-whatsapp]");
+        const deleteButton = event.target.closest("[data-delete]");
+        if (editButton) {
+          const member = state.members.find((item) => item.id === editButton.dataset.edit);
+          if (member) openModal(member);
+        }
+        if (renewButton) {
+          const member = state.members.find((item) => item.id === renewButton.dataset.renew);
+          if (member) openModal(member, true);
+        }
+        if (whatsappButton) {
+          const member = state.members.find((item) => item.id === whatsappButton.dataset.whatsapp);
+          if (member) openWhatsApp(member, false, false);
+        }
+        if (deleteButton) {
+          const member = state.members.find((item) => item.id === deleteButton.dataset.delete);
+          if (!member) return;
+          if (!window.confirm(`${member.name} ko delete karein? Is member ki attendance history bhi delete hogi.`)) return;
+          update(ref(database), {
+            [`members/${member.id}/status`]: "deleted",
+            [`attendance/${member.id}`]: null
+          }).then(() => {
+            state.members = state.members.filter((item) => item.id !== member.id);
+            state.attendance = state.attendance.filter((entry) => entry.memberId !== member.id);
+            showToast("Member aur unki attendance history delete ho gayi.");
+            render();
+          }).catch((error) => showFirebaseError(error, "Member delete nahi ho paya. Firebase database rules check karein."));
+        }
+      });
+
+      $("#adminAuthForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!event.currentTarget.reportValidity()) return;
+        const email = $("#adminUsername").value.trim();
+        const password = $("#adminPassword").value;
+        try {
+          sessionStorage.removeItem(MEMBER_SESSION_KEY);
+          await signInWithEmailAndPassword(auth, email, password);
+          event.currentTarget.reset();
+        } catch (error) {
+          showFirebaseError(error, "Admin sign in nahi ho paya. Email/Password provider check karein.");
+        }
+      });
+
+      $("#adminSignOut").addEventListener("click", async () => {
+        stopRealtimeListeners();
+        try {
+          await signOut(auth);
+        } catch (error) {
+          showFirebaseError(error, "Admin sign out nahi ho paya.");
+        }
+      });
+
+      $("#memberLoginForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!event.currentTarget.reportValidity()) return;
+        const id = $("#memberLoginId").value.trim().toUpperCase();
+        const password = $("#memberLoginPassword").value;
+        try {
+          sessionStorage.setItem(MEMBER_SESSION_KEY, id);
+          await signInWithEmailAndPassword(auth, memberAuthEmail(id), password);
+          event.currentTarget.reset();
+        } catch (error) {
+          sessionStorage.removeItem(MEMBER_SESSION_KEY);
+          showFirebaseError(error, "Member ID ya password sahi nahi hai.");
+        }
+      });
+
+      $("#memberCheckinButton").addEventListener("click", async () => {
+        const member = getActiveMember();
+        if (!member || !isActive(member)) {
+          showToast("Aapki membership active nahi hai. Gym admin se baat karein.", true);
+          return;
+        }
+        if (state.attendance.some((entry) => entry.memberId === member.id && entry.date === today)) {
+          showToast("Aaj ki attendance pehle se mark hai.", true);
+          renderMemberPortal(member);
+          return;
+        }
+        const time = new Intl.DateTimeFormat("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }).format(new Date());
+        try {
+          await set(ref(database, `attendance/${member.id}/${today}`), { date: today, time });
+          state.attendance = [
+            ...state.attendance.filter((entry) => entry.memberId !== member.id || entry.date !== today),
+            { memberId: member.id, date: today, time }
+          ];
+          renderMemberPortal(member);
+          showToast(`Attendance mark ho gayi. Welcome, ${member.name}!`);
+        } catch (error) {
+          showFirebaseError(error, "Attendance save nahi hui. Ho sakta hai aaj ki attendance pehle se mark ho.");
+        }
+      });
+
+      $("#memberSignOut").addEventListener("click", async () => {
+        stopRealtimeListeners();
+        sessionStorage.removeItem(MEMBER_SESSION_KEY);
+        activeMemberId = null;
+        history.replaceState(null, "", `${location.pathname}${location.search}#member-login`);
+        try {
+          await signOut(auth);
+        } catch (error) {
+          showFirebaseError(error, "Member sign out nahi ho paya.");
+        }
+      });
+
+      onAuthStateChanged(auth, async (user) => {
+        const revision = ++authStateRevision;
+        stopRealtimeListeners();
+        try {
+          if (!user) {
+            state = { members: [], attendance: [] };
+            activeMemberId = null;
+            document.body.classList.remove("authenticated", "member-authenticated");
+            document.body.classList.toggle("member-login", location.hash === "#member-login");
+            render();
+            return;
+          }
+
+          if (revision !== authStateRevision) return;
+          if (user.uid === ADMIN_UID) {
+            sessionStorage.removeItem(MEMBER_SESSION_KEY);
+            activeMemberId = null;
+            state = { members: [], attendance: [] };
+            document.body.classList.remove("member-login", "member-authenticated");
+            document.body.classList.add("authenticated");
+            watchAdminData();
+            render();
+            return;
+          }
+
+          const memberId = sessionStorage.getItem(MEMBER_SESSION_KEY);
+          if (!memberId) {
+            showToast("Yeh Firebase account admin nahi hai. Member ID se member portal mein sign in karein.", true);
+            document.body.classList.remove("authenticated", "member-authenticated");
+            await signOut(auth);
+            return;
+          }
+          const memberSnapshot = await get(ref(database, `members/${memberId}`));
+          if (revision !== authStateRevision) return;
+          const member = memberSnapshot.val();
+          if (!member || member.authUid !== user.uid || member.status === "deleted") {
+            sessionStorage.removeItem(MEMBER_SESSION_KEY);
+            showToast("Member account nahi mila ya inactive hai. Gym admin se contact karein.", true);
+            document.body.classList.remove("authenticated", "member-authenticated");
+            await signOut(auth);
+            return;
+          }
+          activeMemberId = memberId;
+          state = { members: [{ ...member, id: memberId }], attendance: [] };
+          document.body.classList.remove("authenticated", "member-login");
+          document.body.classList.add("member-authenticated");
+          renderMemberPortal(state.members[0]);
+          watchMemberData(memberId, user.uid);
+        } catch (error) {
+          if (revision !== authStateRevision) return;
+          showFirebaseError(error, "Firebase se data load nahi hua. Database URL aur security rules check karein.");
+          if (auth.currentUser) await signOut(auth);
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
